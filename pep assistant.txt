@@ -1,0 +1,199 @@
+import { useMemo, useState } from "react";
+
+const PEPTIDES = [
+  {
+    name: "BPC-157",
+    category: "Recovery",
+    effects: "Tissue repair, gut healing, tendon/ligament recovery support",
+    notes: "Often used for injury recovery protocols."
+  },
+  {
+    name: "TB-500",
+    category: "Recovery",
+    effects: "Systemic healing, reduces inflammation, improves mobility",
+    notes: "Works well stacked with BPC-157."
+  },
+  {
+    name: "CJC-1295",
+    category: "Growth Hormone",
+    effects: "Increases GH release, supports muscle growth and fat loss",
+    notes: "Often paired with Ipamorelin."
+  },
+  {
+    name: "Ipamorelin",
+    category: "Growth Hormone",
+    effects: "Stimulates GH pulses, improves recovery and sleep",
+    notes: "Milder GH secretagogue."
+  },
+  {
+    name: "GHK-Cu",
+    category: "Skin / Anti-aging",
+    effects: "Collagen production, skin healing, hair support",
+    notes: "Popular for skin health stacks."
+  },
+  {
+    name: "Melanotan II",
+    category: "Cosmetic",
+    effects: "Increases melanin production (tanning), appetite suppression",
+    notes: "Strong cosmetic effects; sensitivity varies."
+  }
+];
+
+export default function App() {
+  const [search, setSearch] = useState("");
+  const [stack, setStack] = useState([]);
+
+  const filtered = useMemo(() => {
+    return PEPTIDES.filter(p =>
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.category.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [search]);
+
+  const addToStack = (peptide) => {
+    if (!stack.find(p => p.name === peptide.name)) {
+      setStack([...stack, peptide]);
+    }
+  };
+
+  const removeFromStack = (name) => {
+    setStack(stack.filter(p => p.name !== name));
+  };
+
+  return (
+    <div style={styles.page}>
+      <h1 style={styles.title}>🧬 Peptide Stack Builder</h1>
+
+      <div style={styles.grid}>
+        {/* LEFT: Peptide list */}
+        <div style={styles.panel}>
+          <h2>Peptides</h2>
+
+          <input
+            placeholder="Search peptides..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={styles.input}
+          />
+
+          <div style={styles.list}>
+            {filtered.map((p) => (
+              <div key={p.name} style={styles.card}>
+                <h3>{p.name}</h3>
+                <p><b>Category:</b> {p.category}</p>
+                <p>{p.effects}</p>
+                <button onClick={() => addToStack(p)} style={styles.button}>
+                  Add to Stack
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* RIGHT: Stack */}
+        <div style={styles.panel}>
+          <h2>Your Stack</h2>
+
+          {stack.length === 0 ? (
+            <p>No peptides added yet.</p>
+          ) : (
+            stack.map((p) => (
+              <div key={p.name} style={styles.cardAlt}>
+                <h3>{p.name}</h3>
+                <p>{p.effects}</p>
+                <button
+                  onClick={() => removeFromStack(p.name)}
+                  style={styles.removeButton}
+                >
+                  Remove
+                </button>
+              </div>
+            ))
+          )}
+
+          {stack.length > 0 && (
+            <div style={styles.summary}>
+              <h3>Stack Summary</h3>
+              <ul>
+                <li>Total compounds: {stack.length}</li>
+                <li>
+                  Focus areas:{" "}
+                  {[...new Set(stack.map(s => s.category))].join(", ")}
+                </li>
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  page: {
+    fontFamily: "Arial",
+    padding: 20,
+    background: "#0f172a",
+    color: "white",
+    minHeight: "100vh"
+  },
+  title: {
+    textAlign: "center",
+    marginBottom: 20
+  },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 20
+  },
+  panel: {
+    background: "#1e293b",
+    padding: 15,
+    borderRadius: 10
+  },
+  input: {
+    width: "100%",
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: 6,
+    border: "none"
+  },
+  list: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 10
+  },
+  card: {
+    background: "#334155",
+    padding: 10,
+    borderRadius: 8
+  },
+  cardAlt: {
+    background: "#475569",
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 10
+  },
+  button: {
+    marginTop: 8,
+    padding: 8,
+    border: "none",
+    borderRadius: 6,
+    cursor: "pointer"
+  },
+  removeButton: {
+    marginTop: 8,
+    padding: 8,
+    border: "none",
+    borderRadius: 6,
+    background: "#ef4444",
+    color: "white",
+    cursor: "pointer"
+  },
+  summary: {
+    marginTop: 20,
+    padding: 10,
+    background: "#0b1220",
+    borderRadius: 8
+  }
+};
